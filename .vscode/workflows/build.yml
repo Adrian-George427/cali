@@ -1,0 +1,36 @@
+name: Calliope Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: MakeCode CLI (pxt) installieren
+        run: npm install -g pxt
+
+      - name: Calliope Target & Erweiterungen laden
+        run: |
+          pxt target calliope
+          pxt install
+
+      - name: Firmware (.hex) bauen
+        run: pxt build
+
+      - name: Fertige .hex-Datei hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: calliope-firmware
+          path: built/binary.hex
